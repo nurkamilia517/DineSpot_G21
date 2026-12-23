@@ -9,6 +9,9 @@ const R = [
  {id:5,name:'Rustic Bistro',cuisine:'Western',area:'Mont Kiara',price:'$$',img:'bistro.jpg',about:'Relaxed casual bistro. Signature: Seafood pasta, RM34.'},
  {id:6,name:'The Daily Bite',cuisine:'Local',area:'Damansara',price:'$',img:'dailybite.jpg',about:'Everyday comfort food. Signature: Chicken rice plate, RM15.'},
  {id:7,name:'The Ember Grill',cuisine:'European',area:'Bukit Bintang',price:'$$$',img:'ember.jpg',about:'Modern European grill with a warm setting. Signature: Ribeye steak, RM98.'}];
+const INFO={1: ['RM80–150', 4.8, 'The sea bass was excellent.', 'Lovely view, great for anniversaries.'], 2: ['RM20–45', 4.6, 'The cheesecake is a must.', 'Cosy spot to catch up with friends.'], 3: ['RM35–80', 4.7, 'Fresh salmon and quick service.', 'Quiet and comfortable.'], 4: ['RM70–110', 4.5, 'Plenty of choices for the family.', 'Good value for a group dinner.'], 5: ['RM30–60', 4.4, 'Tasty pasta with generous portions.', 'Friendly staff and relaxed mood.'], 6: ['RM12–30', 4.3, 'Affordable and filling.', 'My go-to lunch place.'], 7: ['RM90–180', 4.8, 'Steak cooked perfectly.', 'Elegant setting for special nights.']};
+R.forEach(r=>{[r.cost,r.stars,...r.reviews]=INFO[r.id]});
+const reviews=r=>`<p><b>★ ${r.stars}</b> (sample reviews)</p>${r.reviews.map(t=>`<p><i>“${t}”</i></p>`).join("")}`;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
@@ -25,14 +28,14 @@ const page=document.body.dataset.page;
 const pic=r=>`<img class="photo" src="${r.img}" alt="Illustrative view of ${r.name}">`;
 
 $('header').innerHTML='<a href="index.html"><img class="logo" src="logo.jpg" alt="DineSpot home"></a><nav aria-label="Main">'+[['index','Home','home'],['restaurants','Find a table','find'],['help','How to book','help'],['contact','Contact Us','contact'],['login','Login for Customers','login'],['dashboard','Login for Staff','dash']].map(([f,n,p])=>`<a href="${f}.html"${p===page?' aria-current="page"':''}>${n}</a>`).join('')+'</nav>';
-$('footer').innerHTML='DineSpot is a student project. Restaurants and bookings are simulated. <a href="contact.html">Contact us</a>';
+$('footer').innerHTML='Restaurants, prices, reviews, contact details and bookings are simulated for demonstration. <a href="contact.html">Contact us</a>';
 
-if(page==='home')$('#latest').innerHTML=R.map(r=>{const s=free(r.id,today());return `<div>${pic(r)}<h3>${r.name}</h3><p>${s.length?'Open slots: '+s.join(', '):'No slots left today. Try another date.'}</p><a href="restaurants.html?id=${r.id}">Book ${r.name}</a></div>`}).join('');
+if(page==='home')$('#latest').innerHTML=R.slice(0,3).map(r=>{const s=free(r.id,today());return `<div>${pic(r)}<h3>${r.name}</h3><p>${s.length?'Open slots: '+s.join(', '):'No slots left today. Try another date.'}</p><a href="restaurants.html?id=${r.id}">Book ${r.name}</a></div>`}).join('');
 if(page==='contact'){const f=$('#contact');$('#type').onchange=e=>$('#rn').hidden=e.target.value!=='Restaurant Partnership';f.onsubmit=e=>{e.preventDefault();const bad=f.querySelector(':invalid');if(bad){bad.focus();return $('#msg').textContent=bad.validity.typeMismatch?'Please enter a valid email address.':'Please complete all required fields before submitting.'}f.reset();$('#rn').hidden=true;$('#msg').textContent='Thank you for contacting us. Your enquiry has been received, and our team will reply within 1–2 working days. (Demo: nothing is sent.)'}}
 function list(){
  const opt=(k,l)=>`<label>${l}<select id="${k}"><option value="">All</option>${[...new Set(R.map(r=>r[k]))].map(v=>`<option>${v}</option>`).join('')}</select></label>`;
  $('#app').innerHTML=`<h1>Find a table</h1><div class="grid"><label>Search<input id="q" placeholder="Search for restaurants"></label>${opt('cuisine','Select Cuisine')}${opt('area','Choose Location')}${opt('price','Select Price Range')}</div><button class="alt" id="clear">Clear Filters</button> <button id="go">Search</button><div class="grid" id="res"></div>`;
- const draw=()=>{$('#res').innerHTML=R.filter(r=>r.name.toLowerCase().includes($('#q').value.toLowerCase())&&['cuisine','area','price'].every(k=>!$('#'+k).value||r[k]===$('#'+k).value)).map(r=>`<div>${pic(r)}<h2>${r.name}</h2><p>${r.cuisine}, ${r.area}, ${r.price}</p><p>${r.about}</p><a href="https://www.google.com/maps/search/${encodeURIComponent(r.area+' Kuala Lumpur')}">View area map</a><br><a class="btn" href="restaurants.html?id=${r.id}">Book a Table</a></div>`).join('')||'<p>No matches. Clear the filters and try again.</p>'};
+ const draw=()=>{$('#res').innerHTML=R.filter(r=>r.name.toLowerCase().includes($('#q').value.toLowerCase())&&['cuisine','area','price'].every(k=>!$('#'+k).value||r[k]===$('#'+k).value)).map(r=>`<div>${pic(r)}<h2>${r.name}</h2><p>${r.cuisine}, ${r.area}, ${r.price}</p><p>${r.cost} per person</p><p>${r.about}</p>${reviews(r)}<a href="https://www.google.com/maps/search/${encodeURIComponent(r.area+' Kuala Lumpur')}">View area map</a><br><a class="btn" href="restaurants.html?id=${r.id}">Book a Table</a></div>`).join('')||'<p>No matches. Clear the filters and try again.</p>'};
  $('#app').oninput=draw;$('#go').onclick=draw;$('#clear').onclick=()=>{$('#app').querySelectorAll('input,select').forEach(e=>e.value='');draw()};draw();
 }
 function book(r){
