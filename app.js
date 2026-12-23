@@ -2,9 +2,9 @@
 // To send real emails, create a free EmailJS account and fill in these three values.
 const EMAIL = {service:'', template:'', key:''};
 const R = [
- {id:1,name:'The Greenhouse',cuisine:'Western',area:'Mont Kiara',price:'$$$',about:'Seasonal fine dining. Signature: grilled sea bass, RM58. Smart casual.',busy:true},
- {id:2,name:'Riverside Café',cuisine:'Café',area:'Bangsar',price:'$$',about:'Coffee and desserts. Signature: burnt cheesecake, RM16. Child-friendly.'},
- {id:3,name:'Sora Dining',cuisine:'Japanese',area:'Bukit Bintang',price:'$$$',about:'Japanese set meals. Signature: salmon don, RM32. Wheelchair accessible.'}];
+ {id:1,name:'The Greenhouse',img:'greenhouse.jpg',cuisine:'Western',area:'Mont Kiara',price:'$$$',about:'Seasonal fine dining. Signature: grilled sea bass, RM58. Smart casual.',busy:true},
+ {id:2,name:'Riverside Café',img:'riverside.jpg',cuisine:'Café',area:'Bangsar',price:'$$',about:'Coffee and desserts. Signature: burnt cheesecake, RM16. Child-friendly.'},
+ {id:3,name:'Sora Dining',img:'sora.jpg',cuisine:'Japanese',area:'Bukit Bintang',price:'$$$',about:'Japanese set meals. Signature: salmon don, RM32. Wheelchair accessible.'}];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
@@ -18,17 +18,18 @@ const free=(id,date,skip)=>{const c=conf(id);if(c.blocked.includes(date))return[
  return c.slots.filter(t=>(date>today()||t>now)&&B.filter(b=>b.rid===id&&b.date===date&&b.time===t&&b.status!=='Cancelled'&&b.code!==skip).length<c.tables)};
 const rname=id=>R.find(r=>r.id===id).name;
 const page=document.body.dataset.page;
+const pic=r=>`<img class="photo" src="${r.img}" alt="Illustrative view of ${r.name}">`;
 
-$('header').innerHTML='<a class="logo" href="index.html">DineSpot</a><nav aria-label="Main">'+[['index','Home','home'],['restaurants','Find a table','find'],['help','How to book','help'],['contact','Contact','contact'],['login',user?'My account':'Log in','login'],['dashboard','For restaurants','dash']].map(([f,n,p])=>`<a href="${f}.html"${p===page?' aria-current="page"':''}>${n}</a>`).join('')+'</nav>';
+$('header').innerHTML='<a href="index.html"><img class="logo" src="logo.jpg" alt="DineSpot home"></a><nav aria-label="Main">'+[['index','Home','home'],['restaurants','Find a table','find'],['help','How to book','help'],['login','Login','login']].map(([f,n,p])=>`<a href="${f}.html"${p===page?' aria-current="page"':''}>${n}</a>`).join('')+'</nav>';
 $('footer').innerHTML='DineSpot is a student project. Restaurants and bookings are simulated. <a href="contact.html">Contact us</a>';
 
-if(page==='home')$('#latest').innerHTML=R.map(r=>{const s=free(r.id,today());return `<div><h3>${r.name}</h3><p>${s.length?'Open slots: '+s.join(', '):'No slots left today. Try another date.'}</p><a href="restaurants.html?id=${r.id}">Book ${r.name}</a></div>`}).join('');
+if(page==='home')$('#latest').innerHTML=R.map(r=>{const s=free(r.id,today());return `<div>${pic(r)}<h3>${r.name}</h3><p>${s.length?'Open slots: '+s.join(', '):'No slots left today. Try another date.'}</p><a href="restaurants.html?id=${r.id}">Book ${r.name}</a></div>`}).join('');
 if(page==='contact')$('#contact').onsubmit=e=>{e.preventDefault();e.target.reset();$('#msg').textContent='Thank you. Your enquiry was recorded (demo only, nothing is sent).'};
 
 function list(){
  const opt=(k,l)=>`<label>${l}<select id="${k}"><option value="">All</option>${[...new Set(R.map(r=>r[k]))].map(v=>`<option>${v}</option>`).join('')}</select></label>`;
  $('#app').innerHTML=`<h1>Find a table</h1><div class="grid"><label>Search<input id="q" placeholder="Search for restaurants"></label>${opt('cuisine','Cuisine')}${opt('area','Location')}${opt('price','Price range')}</div><button class="alt" id="clear">Clear filters</button><div class="grid" id="res"></div>`;
- const draw=()=>{$('#res').innerHTML=R.filter(r=>r.name.toLowerCase().includes($('#q').value.toLowerCase())&&['cuisine','area','price'].every(k=>!$('#'+k).value||r[k]===$('#'+k).value)).map(r=>`<div><h2>${r.name}</h2><p>${r.cuisine}, ${r.area}, ${r.price}</p><p>${r.about}</p><a href="https://www.google.com/maps/search/${encodeURIComponent(r.area+' Kuala Lumpur')}">View area map</a><br><a class="btn" href="restaurants.html?id=${r.id}">Book a table</a></div>`).join('')||'<p>No matches. Clear the filters and try again.</p>'};
+ const draw=()=>{$('#res').innerHTML=R.filter(r=>r.name.toLowerCase().includes($('#q').value.toLowerCase())&&['cuisine','area','price'].every(k=>!$('#'+k).value||r[k]===$('#'+k).value)).map(r=>`<div>${pic(r)}<h2>${r.name}</h2><p>${r.cuisine}, ${r.area}, ${r.price}</p><p>${r.about}</p><a href="https://www.google.com/maps/search/${encodeURIComponent(r.area+' Kuala Lumpur')}">View area map</a><br><a class="btn" href="restaurants.html?id=${r.id}">Book a table</a></div>`).join('')||'<p>No matches. Clear the filters and try again.</p>'};
  $('#app').oninput=draw;$('#clear').onclick=()=>{$('#app').querySelectorAll('input,select').forEach(e=>e.value='');draw()};draw();
 }
 function book(r){
@@ -52,11 +53,11 @@ function details(p){
  };
 }
 
-function login(role){
- const q=new URLSearchParams(location.search);
- $('#app').innerHTML=`<h1>${role==='staff'?'Restaurant partner login':'Customer login'}</h1><p>Demo: ${role==='staff'?'staff@demo.com':'diner@demo.com'}, password demo123</p><form id="f"><label>Email<input type="email" id="e" required></label><label>Password<input type="password" id="p" required></label><button class="btn">Sign in</button><p role="alert" id="msg"></p></form>`+(role==='staff'?'<p>Not a partner yet? <a href="contact.html">List your restaurant</a></p>':'<p><a href="dashboard.html">I am restaurant staff</a></p>');
- $('#f').onsubmit=e=>{e.preventDefault();const email=$('#e').value.toLowerCase();
-  if(email!==(role==='staff'?'staff':'diner')+'@demo.com'||$('#p').value!=='demo123')return $('#msg').textContent='The email or password is incorrect. Use the demo account above.';
+function login(){
+ const q=new URLSearchParams(location.search), staff=q.get('role')==='staff'||page==='dash';
+ $('#app').innerHTML=`<h1>Login</h1><form id="f"><label>I am a<select id="role"><option value="diner">Customer (diner)</option><option value="staff"${staff?' selected':''}>Restaurant staff</option></select></label><label>Email<input type="email" id="e" required></label><label>Password<input type="password" id="p" required></label><button class="btn">Sign in</button><p role="alert" id="msg"></p></form><p>Demo: diner@demo.com or staff@demo.com, password demo123</p><p>Not a restaurant partner yet? <a href="contact.html">List your restaurant</a></p>`;
+ $('#f').onsubmit=e=>{e.preventDefault();const email=$('#e').value.toLowerCase(), role=$('#role').value;
+  if(email!==role+'@demo.com'||$('#p').value!=='demo123')return $('#msg').textContent='Check your account type, email and password.';
   save('user',{email,role});location.href=role==='staff'?'dashboard.html':q.get('back')?'restaurants.html?id='+Number(q.get('back')):'login.html'};
 }
 const logout='<button class="alt" data-do="out">Sign out</button>';
@@ -91,5 +92,5 @@ document.addEventListener('click',e=>{const d=e.target.dataset.do;if(!d)return;
  b.status=d;save('bookings',B);redraw()});
 
 if(page==='find'){const r=R.find(x=>x.id===+new URLSearchParams(location.search).get('id'));r?book(r):list()}
-if(page==='login')user?.role==='diner'?account():login('diner');
-if(page==='dash')user?.role==='staff'?dash():login('staff');
+if(page==='login')user?.role==='diner'?account():user?.role==='staff'?location.replace('dashboard.html'):login();
+if(page==='dash')user?.role==='staff'?dash():login();

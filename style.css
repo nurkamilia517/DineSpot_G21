@@ -1,15 +1,18 @@
-:root{--olive:#2f3d23;--clay:#9a4a1b;--cream:#fbf3e4;--sun:#f4a623;--ink:#22261d}
-*{box-sizing:border-box}body{margin:0;font:1rem/1.6 system-ui,sans-serif;background:var(--cream);color:var(--ink)}
-h1,h2,h3{font-family:Georgia,serif;color:var(--olive);line-height:1.2}h1{font-size:clamp(2rem,6vw,3.4rem)}
-a{color:var(--clay)}header,footer{background:var(--olive);color:#fff;padding:1rem max(1rem,calc(50% - 34rem))}
-header{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between}header a,footer a{color:#fff;margin-right:1rem}
-header [aria-current]{border-bottom:3px solid var(--sun)}.logo{font:bold 1.5rem Georgia,serif;text-decoration:none}
-main{max-width:70rem;margin:auto;padding:1rem}.hero{border-bottom:6px solid var(--sun);padding:2rem 0}
-.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
-.grid>div{background:#fff;padding:1rem;border-radius:8px;border-top:4px solid var(--clay)}
-.btn,button{display:inline-block;background:var(--clay);color:#fff;border:2px solid var(--clay);border-radius:6px;padding:.5rem 1rem;font:inherit;cursor:pointer;text-decoration:none;margin:.2rem 0}
-.alt{background:transparent;color:var(--clay)}label{display:block;margin:.6rem 0}
-input,select,textarea{display:block;width:100%;max-width:28rem;padding:.5rem;font:inherit}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff}td,th{border-bottom:1px solid #ddd;padding:.5rem;text-align:left}
-details{background:#fff;padding:.7rem;margin:.4rem 0}:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-.skip{position:absolute;left:-999px}.skip:focus{left:0;background:#fff}
+:root{--olive:#2e3a1f;--bronze:#6e4524;--gold:#b8955a;--ivory:#fbf1e1;--paper:#fffaf1;--ink:#2b2a22}
+*{box-sizing:border-box}body{margin:0;font:300 1.05rem/1.7 Jost,system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;color:var(--olive);line-height:1.15;margin:1.6em 0 .5em}
+h1{font-size:clamp(2.4rem,6vw,3.8rem)}h2{font-size:2.1rem}h3{font-size:1.5rem}a{color:var(--bronze)}
+header{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;background:var(--ivory);border-bottom:1px solid var(--gold);padding:.6rem max(1rem,calc(50% - 34rem))}
+.logo{height:76px;display:block}nav a{display:inline-block;margin-right:1.6rem;color:var(--olive);text-decoration:none;font-weight:400;padding:.3rem 0;border-bottom:2px solid transparent}
+nav a:hover,nav [aria-current]{border-color:var(--gold)}main{max-width:70rem;margin:auto;padding:1rem 1rem 4rem}
+.hero{text-align:center;background:var(--ivory);padding:1rem 1rem 2.5rem;border-bottom:3px double var(--gold)}.biglogo{width:min(28rem,100%);mix-blend-mode:multiply}.hero h1{margin:.3em 0}
+.grid{display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
+.grid>div{background:#fff;border:1px solid #e7d8bc;padding:1.2rem;border-radius:4px}.grid h2,.grid h3{margin-top:.4em}
+.grid>label{margin:0}.photo{display:block;width:100%;height:11rem;object-fit:cover;border-radius:2px}
+.btn,button{display:inline-block;background:var(--olive);color:var(--paper);border:1px solid var(--olive);border-radius:2px;padding:.6rem 1.4rem;margin:.25rem 0;font:400 1rem Jost,sans-serif;cursor:pointer;text-decoration:none}
+.btn:hover,button:hover{background:var(--bronze);border-color:var(--bronze);color:#fff}.alt{background:transparent;color:var(--olive)}
+label{display:block;margin:.8rem 0;font-weight:400}input,select,textarea{display:block;width:100%;max-width:28rem;padding:.6rem;font:inherit;background:#fff;border:1px solid #cdb98f;border-radius:2px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff}td,th{border-bottom:1px solid #e7d8bc;padding:.6rem;text-align:left}th{font-weight:500;background:var(--ivory)}
+details{background:#fff;border:1px solid #e7d8bc;padding:.8rem 1rem;margin:.5rem 0}summary{cursor:pointer;font-weight:400}
+footer{background:var(--olive);color:var(--ivory);text-align:center;padding:2rem 1rem}footer a{color:var(--ivory)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}.skip{position:absolute;left:-999px}.skip:focus{left:0;background:#fff}
